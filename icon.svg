@@ -1,0 +1,23 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <!-- 背景 -->
+  <rect width="512" height="512" fill="#4CAF50" rx="100"/>
+  
+  <!-- ダンボール箱 -->
+  <!-- 箱の上部 -->
+  <path d="M 256 120 L 180 160 L 180 240 L 256 280 L 332 240 L 332 160 Z" fill="#D4A574" stroke="#A67C52" stroke-width="3"/>
+  
+  <!-- 箱の左側面 -->
+  <path d="M 180 240 L 180 360 L 256 400 L 256 280 Z" fill="#C4956A" stroke="#A67C52" stroke-width="3"/>
+  
+  <!-- 箱の右側面 -->
+  <path d="M 256 280 L 256 400 L 332 360 L 332 240 Z" fill="#B8885D" stroke="#A67C52" stroke-width="3"/>
+  
+  <!-- テープ（上部中央） -->
+  <rect x="240" y="140" width="32" height="120" fill="#E8D4B8" opacity="0.7"/>
+  
+  <!-- テープ（左側面） -->
+  <path d="M 240 260 L 240 380 L 272 380 L 272 260 Z" fill="#E8D4B8" opacity="0.6"/>
+  
+  <!-- チェックマーク -->
+  <path d="M 200 320 L 230 350 L 280 290" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

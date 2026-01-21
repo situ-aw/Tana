@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="棚卸し">
+    <meta name="theme-color" content="#4CAF50">
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
+    <link rel="apple-touch-icon" href="icon.svg">
+    <title>棚卸しアプリ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f5f5f5;
+            padding: 10px;
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+        .header {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        h1 {
+            font-size: 22px;
+            color: #333;
+        }
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .tab {
+            background: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+            white-space: nowrap;
+            font-weight: 600;
+            color: #666;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            min-width: fit-content;
+            flex-shrink: 0;
+        }
+        .tab.active {
+            background: #4CAF50;
+            color: white;
+        }
+        .category {
+            display: none;
+        }
+        .category.active {
+            display: block;
+        }
+        .item-card {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .item-name {
+            font-size: 17px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 8px;
+        }
+        .item-name input {
+            border: 1px solid #ddd;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 17px;
+            font-weight: 600;
+            width: 100%;
+            max-width: 250px;
+        }
+        .unit-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding: 8px 0;
+        }
+        .unit-row:last-child {
+            margin-bottom: 0;
+        }
+        .unit-label {
+            font-size: 16px;
+            color: #666;
+            min-width: 60px;
+            font-weight: 500;
+        }
+        .counter {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .counter-btn {
+            width: 55px;
+            height: 55px;
+            border: none;
+            border-radius: 12px;
+            font-size: 28px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .counter-btn:active {
+            transform: scale(0.92);
+        }
+        .minus-btn {
+            background: #ff6b6b;
+            color: white;
+        }
+        .plus-btn {
+            background: #4CAF50;
+            color: white;
+        }
+        .counter-value {
+            width: 70px;
+            height: 55px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 22px;
+            font-weight: 600;
+            touch-action: manipulation;
+        }
+        .counter-value:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+        /* スマホ専用の調整 */
+        @media (max-width: 480px) {
+            body {
+                padding: 8px;
+            }
+            .header {
+                padding: 12px;
+                margin-bottom: 12px;
+            }
+            h1 {
+                font-size: 20px;
+            }
+            .item-card {
+                padding: 12px;
+            }
+            .counter-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 26px;
+            }
+            .counter-value {
+                width: 65px;
+                height: 50px;
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📦 棚卸しアプリ</h1>
+    </div>
+
+    <div class="tabs">
+        <button class="tab active" onclick="showTab('or')">OR</button>
+        <button class="tab" onclick="showTab('flour')">粉</button>
+        <button class="tab" onclick="showTab('limited')">期間限定</button>
+        <button class="tab" onclick="showTab('kfc')">KFC</button>
+    </div>
+
+    <div id="or" class="category active"></div>
+    <div id="flour" class="category"></div>
+    <div id="limited" class="category"></div>
+    <div id="kfc" class="category"></div>
+
+    <script>
+        const data = {
+            or: [
+                { name: 'チキン', units: ['箱', '袋', '個'] },
+                { name: '骨無し', units: ['箱', '袋', '個'] },
+                { name: '第2 チキン', units: ['箱', '袋', '個'] }
+            ],
+            flour: [
+                { name: 'フラワー合計', units: [''] },
+                { name: '第2チキン ブレッダー', units: [''] },
+                { name: 'クリスピーバッター', units: ['箱', '袋'] },
+                { name: '②フィレバッター', units: ['箱', '袋'] },
+                { name: '①フィレブレッダー', units: ['箱', '袋'] },
+                { name: 'LTOバッター', units: ['箱', '袋'] },
+                { name: 'ＭＥＤ', units: ['箱', '袋'] },
+                { name: 'ブレッダーミックス', units: ['箱', '袋'] },
+                { name: 'シーズニングミックス', units: ['箱', '袋'] },
+                { name: 'フラワー12.5', units: [''] }
+            ],
+            limited: [
+                { name: '①', units: ['箱', '袋', '個'], editable: true },
+                { name: '②', units: ['箱', '袋', '個'], editable: true },
+                { name: '③', units: ['箱', '袋', '個'], editable: true },
+                { name: '④', units: ['箱', '袋', '個'], editable: true },
+                { name: '⑤', units: ['箱', '袋', '個'], editable: true },
+                { name: '⑥', units: ['箱', '袋', '個'], editable: true },
+                { name: '⑦', units: ['箱', '袋', '個'], editable: true }
+            ],
+            kfc: [
+                { name: 'オイル', units: ['箱', '缶'] },
+                { name: 'フィレマヨ', units: ['箱', '袋'] },
+                { name: 'カツマヨ', units: ['箱', '袋'] },
+                { name: 'カラフィレ', units: [''] },
+                { name: 'トルティーヤ', units: ['箱', '袋', '個'] },
+                { name: 'カツソース', units: ['箱', '袋'] },
+                { name: 'サルサ', units: ['箱', '袋'] },
+                { name: 'テリソース', units: ['袋'] },
+                { name: 'ペッパーマヨ', units: [''] },
+                { name: 'チーズ', units: ['袋', '枚'] },
+                { name: 'バンズ', units: ['箱', '袋', '個'] },
+                { name: 'チョコパイ', units: ['箱', '個(24)'] },
+                { name: 'クリスピー', units: ['箱', '袋', '個'] },
+                { name: 'カツ', units: ['箱', '個'] },
+                { name: 'ポテト', units: ['箱', '袋'] },
+                { name: 'ビスケット', units: ['箱', '個'] },
+                { name: 'ナゲット', units: ['箱', '袋', '個'] },
+                { name: 'レタス', units: [''] },
+                { name: 'キャベツ', units: [''] },
+                { name: 'コールスローS', units: ['個'] },
+                { name: 'コールスローM', units: ['個'] }
+            ]
+        };
+
+        function createCard(item) {
+            let html = '<div class="item-card"><div class="item-name">';
+            
+            if (item.editable) {
+                html += '<input type="text" value="' + item.name + '" placeholder="商品名を入力">';
+            } else {
+                html += item.name;
+            }
+            html += '</div>';
+            
+            item.units.forEach(function(unit) {
+                html += '<div class="unit-row">';
+                html += '<div class="unit-label">' + (unit || '数量') + '</div>';
+                html += '<div class="counter">';
+                html += '<button class="counter-btn minus-btn" onclick="decrease(this)">−</button>';
+                html += '<input type="number" class="counter-value" value="0" min="0">';
+                html += '<button class="counter-btn plus-btn" onclick="increase(this)">+</button>';
+                html += '</div></div>';
+            });
+            
+            html += '</div>';
+            return html;
+        }
+
+        function init() {
+            for (let cat in data) {
+                let container = document.getElementById(cat);
+                let html = '';
+                data[cat].forEach(function(item) {
+                    html += createCard(item);
+                });
+                container.innerHTML = html;
+            }
+        }
+
+        function showTab(catId) {
+            document.querySelectorAll('.tab').forEach(function(t) {
+                t.classList.remove('active');
+            });
+            document.querySelectorAll('.category').forEach(function(c) {
+                c.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            document.getElementById(catId).classList.add('active');
+        }
+
+        function decrease(btn) {
+            let input = btn.nextElementSibling;
+            let val = parseInt(input.value) || 0;
+            if (val > 0) input.value = val - 1;
+        }
+
+        function increase(btn) {
+            let input = btn.previousElementSibling;
+            let val = parseInt(input.value) || 0;
+            input.value = val + 1;
+        }
+
+        init();
+    </script>
+</body>
+</html>
